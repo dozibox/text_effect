@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>텍스트 애니메이션 APNG 생성기</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&family=Noto+Serif+KR&family=Nanum+Gothic&family=Nanum+Myeongjo&family=Jua&family=Do+Hyeon&family=Black+Han+Sans&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <header>
+    <h1>텍스트 애니메이션 APNG 생성기</h1>
+  </header>
+
+  <main class="layout">
+    <!-- ───────────── 왼쪽 패널 ───────────── -->
+    <aside class="panel" id="leftPanel">
+
+      <!-- 탭 -->
+      <div class="tabs">
+        <button class="tab active" data-tab="typewriter">타자 효과</button>
+        <button class="tab" data-tab="glitch">글리치</button>
+        <button class="tab" data-tab="credits">엔딩 크레딧</button>
+        <button class="tab" data-tab="fade">페이드</button>
+      </div>
+
+      <!-- ══ 타자 효과 탭 ══ -->
+      <div class="tab-content" id="tab-typewriter">
+
+        <section class="section">
+          <label class="section-title">텍스트</label>
+          <textarea id="tw-text">안녕하세요!
+피아체레에 오신 것을 환영합니다.</textarea>
+        </section>
+
+        <section class="section">
+          <label class="section-title">글꼴</label>
+          <select id="tw-font">
+            <option value="'Noto Sans KR',sans-serif" selected>Noto Sans KR (고딕)</option>
+            <option value="'Noto Serif KR',serif">Noto Serif KR (명조)</option>
+            <option value="'Nanum Gothic',sans-serif">Nanum Gothic</option>
+            <option value="'Nanum Myeongjo',serif">Nanum Myeongjo</option>
+            <option value="'Jua',sans-serif">Jua (주아)</option>
+            <option value="'Do Hyeon',sans-serif">Do Hyeon (도현)</option>
+            <option value="'Black Han Sans',sans-serif">Black Han Sans</option>
+            <option value="custom">직접 입력 (로컬 폰트명)</option>
+          </select>
+          <div id="tw-fontCustom-wrap" class="hidden" style="margin-top:8px">
+            <label>직접 입력</label>
+            <input type="text" id="tw-fontCustom" placeholder="설치된 폰트 이름 (예: 맑은 고딕)">
+          </div>
+          <div class="row2">
+            <div class="col"><label>크기 (pt)</label><input type="number" id="tw-size" value="24" min="6" max="150" step="0.5"></div>
+            <div class="col"><label>자간 (pt)</label><input type="number" id="tw-letter" value="0" step="0.5"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>줄간격 배수</label><input type="number" id="tw-line" value="1.6" step="0.1"></div>
+            <div class="col"><label>장평 (%)</label><input type="number" id="tw-scale" value="100"></div>
+          </div>
+          <div class="check-group">
+            <label><input type="checkbox" id="tw-bold"> 굵게</label>
+            <label><input type="checkbox" id="tw-italic"> 기울임</label>
+            <label><input type="checkbox" id="tw-underline"> 밑줄</label>
+            <label><input type="checkbox" id="tw-strikethrough"> 취소선</label>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">쓰기 방향</label>
+          <div class="seg" data-name="tw-writedir">
+            <button class="seg-btn active" data-value="ltr">가로</button>
+            <button class="seg-btn" data-value="ttb">세로</button>
+          </div>
+          <input type="hidden" id="tw-writedir" value="ltr">
+
+          <label class="section-title" style="margin-top:10px">가로 정렬</label>
+          <div class="seg" data-name="tw-align">
+            <button class="seg-btn active" data-value="left">왼쪽</button>
+            <button class="seg-btn" data-value="center">가운데</button>
+            <button class="seg-btn" data-value="right">오른쪽</button>
+          </div>
+          <input type="hidden" id="tw-align" value="left">
+
+          <label class="section-title" style="margin-top:10px">세로 정렬</label>
+          <div class="seg" data-name="tw-valign">
+            <button class="seg-btn active" data-value="top">위</button>
+            <button class="seg-btn" data-value="middle">가운데</button>
+            <button class="seg-btn" data-value="bottom">아래</button>
+          </div>
+          <input type="hidden" id="tw-valign" value="top">
+
+          <label class="section-title" style="margin-top:10px">등장 방향</label>
+          <div class="seg" data-name="tw-dir">
+            <button class="seg-btn active" data-value="forward">정방향</button>
+            <button class="seg-btn" data-value="reverse">역방향</button>
+          </div>
+          <input type="hidden" id="tw-dir" value="forward">
+        </section>
+
+        <section class="section">
+          <label class="section-title">색상</label>
+          <div class="row2">
+            <div class="col">
+              <label>배경색</label>
+              <div class="color-row">
+                <input type="color" id="tw-bg" value="#000000">
+                <label class="inline-check"><input type="checkbox" id="tw-usebg"> 사용</label>
+              </div>
+            </div>
+            <div class="col">
+              <label>글자색</label>
+              <input type="color" id="tw-fill" value="#ffffff">
+            </div>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="col">
+              <label>테두리색</label>
+              <input type="color" id="tw-stroke" value="#000000">
+            </div>
+            <div class="col">
+              <label>테두리 두께 (px)</label>
+              <input type="number" id="tw-swidth" value="0" min="0" max="20">
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label>그림자색</label>
+            <input type="color" id="tw-shadow" value="#000000">
+            <div class="row3" style="margin-top:6px">
+              <div class="col"><label>퍼짐</label><input type="number" id="tw-sblur" value="0" min="0"></div>
+              <div class="col"><label>X 오프셋</label><input type="number" id="tw-sx" value="0"></div>
+              <div class="col"><label>Y 오프셋</label><input type="number" id="tw-sy" value="0"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">애니메이션</label>
+          <div class="row2">
+            <div class="col"><label>FPS</label><input type="number" id="tw-fps" value="12" min="1" max="60"></div>
+            <div class="col"><label>완성 후 대기 (ms)</label><input type="number" id="tw-wait" value="1000" min="0"></div>
+          </div>
+          <label class="section-title" style="margin-top:10px">페이드아웃</label>
+          <div class="seg" data-name="tw-fade">
+            <button class="seg-btn active" data-value="none">없음</button>
+            <button class="seg-btn" data-value="all">전체</button>
+            <button class="seg-btn" data-value="seq">순차</button>
+          </div>
+          <input type="hidden" id="tw-fade" value="none">
+          <div class="col" style="margin-top:8px"><label>페이드 시간 (ms)</label><input type="number" id="tw-fadetime" value="500" min="100"></div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">캔버스</label>
+          <div class="row2">
+            <div class="col"><label>너비 (px)</label><input type="number" id="tw-w" value="480" min="50" max="2000"></div>
+            <div class="col"><label>높이 (px)</label><input type="number" id="tw-h" value="240" min="50" max="2000"></div>
+          </div>
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="tw-trim"> 텍스트 여백 자르기</label>
+            <label><input type="checkbox" id="tw-apngCompress" checked> APNG 압축 (256색, 용량 감소)</label>
+          </div>
+        </section>
+
+      </div><!-- /tab-typewriter -->
+
+      <!-- ══ 글리치 탭 ══ -->
+      <div class="tab-content hidden" id="tab-glitch">
+
+        <section class="section">
+          <label class="section-title">텍스트</label>
+          <textarea id="gl-text">SYSTEM ERROR
+오류가 발생했습니다.</textarea>
+        </section>
+
+        <section class="section">
+          <label class="section-title">글꼴</label>
+          <select id="gl-font">
+            <option value="'Noto Sans KR',sans-serif" selected>Noto Sans KR (고딕)</option>
+            <option value="'Noto Serif KR',serif">Noto Serif KR (명조)</option>
+            <option value="'Nanum Gothic',sans-serif">Nanum Gothic</option>
+            <option value="'Black Han Sans',sans-serif">Black Han Sans</option>
+            <option value="custom">직접 입력 (로컬 폰트명)</option>
+          </select>
+          <div id="gl-fontCustom-wrap" class="hidden" style="margin-top:8px">
+            <label>직접 입력</label>
+            <input type="text" id="gl-fontCustom" placeholder="설치된 폰트 이름 (예: 맑은 고딕)">
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="col"><label>크기 (pt)</label><input type="number" id="gl-size" value="24" min="6" step="0.5"></div>
+            <div class="col"><label>자간 (pt)</label><input type="number" id="gl-letter" value="0" step="0.5"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>줄간격 배수</label><input type="number" id="gl-line" value="1.6" step="0.1"></div>
+          </div>
+          <div class="check-group">
+            <label><input type="checkbox" id="gl-bold" checked> 굵게</label>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">정렬</label>
+          <label class="section-title" style="margin-top:0">가로 정렬</label>
+          <div class="seg" data-name="gl-align">
+            <button class="seg-btn" data-value="left">왼쪽</button>
+            <button class="seg-btn active" data-value="center">가운데</button>
+            <button class="seg-btn" data-value="right">오른쪽</button>
+          </div>
+          <input type="hidden" id="gl-align" value="center">
+
+          <label class="section-title" style="margin-top:10px">세로 정렬</label>
+          <div class="seg" data-name="gl-valign">
+            <button class="seg-btn" data-value="top">위</button>
+            <button class="seg-btn active" data-value="middle">가운데</button>
+            <button class="seg-btn" data-value="bottom">아래</button>
+          </div>
+          <input type="hidden" id="gl-valign" value="middle">
+        </section>
+
+        <section class="section">
+          <label class="section-title">색상</label>
+          <div class="row2">
+            <div class="col">
+              <label>배경색</label>
+              <div class="color-row">
+                <input type="color" id="gl-bg" value="#0a0a0a">
+                <label class="inline-check"><input type="checkbox" id="gl-usebg" checked> 사용</label>
+              </div>
+            </div>
+            <div class="col">
+              <label>글자색</label>
+              <input type="color" id="gl-fill" value="#00ff88">
+            </div>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="col">
+              <label>테두리색</label>
+              <input type="color" id="gl-stroke" value="#003322">
+            </div>
+            <div class="col">
+              <label>테두리 두께 (px)</label>
+              <input type="number" id="gl-swidth" value="0" min="0" max="20">
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label>그림자색</label>
+            <input type="color" id="gl-shadow" value="#ffffff">
+            <div class="row3" style="margin-top:6px">
+              <div class="col"><label>퍼짐</label><input type="number" id="gl-sblur" value="20" min="0"></div>
+              <div class="col"><label>X 오프셋</label><input type="number" id="gl-sx" value="0"></div>
+              <div class="col"><label>Y 오프셋</label><input type="number" id="gl-sy" value="0"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">글리치 설정</label>
+          <label>글리치 문자 종류</label>
+          <div class="check-group" style="margin-top:4px">
+            <label><input type="checkbox" id="gl-latin" checked> 라틴/특수기호</label>
+            <label><input type="checkbox" id="gl-kana"> 가나 (일본어)</label>
+            <label><input type="checkbox" id="gl-hangul"> 한글</label>
+            <label><input type="checkbox" id="gl-symbol" checked> 도형/기호</label>
+          </div>
+          <div class="col" style="margin-top:10px">
+            <label>글리치 강도 (프레임)</label>
+            <input type="number" id="gl-intensity" value="5" min="1" max="20">
+          </div>
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="gl-simultaneous"> 전체 동시 표시 후 순차 복구</label>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">애니메이션</label>
+          <div class="row2">
+            <div class="col"><label>FPS</label><input type="number" id="gl-fps" value="15" min="1" max="60"></div>
+            <div class="col"><label>완성 후 대기 (ms)</label><input type="number" id="gl-wait" value="800" min="0"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">캔버스</label>
+          <div class="row2">
+            <div class="col"><label>너비 (px)</label><input type="number" id="gl-w" value="480" min="50"></div>
+            <div class="col"><label>높이 (px)</label><input type="number" id="gl-h" value="240" min="50"></div>
+          </div>
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="gl-apngCompress" checked> APNG 압축 (256색, 용량 감소)</label>
+          </div>
+        </section>
+
+      </div><!-- /tab-glitch -->
+
+      <!-- ══ 엔딩 크레딧 탭 ══ -->
+      <div class="tab-content hidden" id="tab-credits">
+
+        <section class="section">
+          <label class="section-title">가사 및 크레딧 텍스트</label>
+          <p class="hint">빈 줄로 문단을 구분하세요.</p>
+          <textarea id="cr-text" style="height:120px">첫 번째 문단
+내용을 입력하세요
+
+두 번째 문단
+또 다른 내용</textarea>
+        </section>
+
+        <section class="section">
+          <label class="section-title">글꼴</label>
+          <select id="cr-font">
+            <option value="'Noto Sans KR',sans-serif" selected>Noto Sans KR (고딕)</option>
+            <option value="'Noto Serif KR',serif">Noto Serif KR (명조)</option>
+            <option value="'Nanum Gothic',sans-serif">Nanum Gothic</option>
+            <option value="'Nanum Myeongjo',serif">Nanum Myeongjo</option>
+            <option value="custom">직접 입력 (로컬 폰트명)</option>
+          </select>
+          <div id="cr-fontCustom-wrap" class="hidden" style="margin-top:8px">
+            <label>직접 입력</label>
+            <input type="text" id="cr-fontCustom" placeholder="설치된 폰트 이름 (예: 맑은 고딕)">
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="col"><label>크기 (pt)</label><input type="number" id="cr-size" value="24" min="6" step="0.5"></div>
+            <div class="col"><label>자간 (pt)</label><input type="number" id="cr-letter" value="0" step="0.5"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>줄간격 배수</label><input type="number" id="cr-line" value="1.6" step="0.1"></div>
+          </div>
+          <label class="section-title" style="margin-top:10px">가로 정렬</label>
+          <div class="seg" data-name="cr-align">
+            <button class="seg-btn" data-value="left">왼쪽</button>
+            <button class="seg-btn active" data-value="center">가운데</button>
+            <button class="seg-btn" data-value="right">오른쪽</button>
+          </div>
+          <input type="hidden" id="cr-align" value="center">
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="cr-bold"> 굵게</label>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">색상</label>
+          <div class="row2">
+            <div class="col">
+              <label>배경색</label>
+              <div class="color-row">
+                <input type="color" id="cr-bg" value="#000000">
+                <label class="inline-check"><input type="checkbox" id="cr-usebg"> 사용</label>
+              </div>
+            </div>
+            <div class="col"><label>글자색</label><input type="color" id="cr-fill" value="#ffffff"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">타이밍</label>
+          <div class="row2">
+            <div class="col"><label>총 재생 시간 (초)</label><input type="number" id="cr-duration" value="10" min="1"></div>
+            <div class="col"><label>FPS</label><input type="number" id="cr-fps" value="24" min="1" max="60"></div>
+          </div>
+          <label class="section-title" style="margin-top:10px">분할 방식</label>
+          <div class="seg" data-name="cr-split">
+            <button class="seg-btn active" data-value="single">통 이미지</button>
+            <button class="seg-btn" data-value="multi">문단별 분할</button>
+          </div>
+          <input type="hidden" id="cr-split" value="single">
+        </section>
+
+        <section class="section">
+          <label class="section-title">캔버스</label>
+          <div class="row2">
+            <div class="col"><label>너비 (px)</label><input type="number" id="cr-w" value="480" min="50"></div>
+            <div class="col"><label>높이 (px)</label><input type="number" id="cr-h" value="240" min="50"></div>
+          </div>
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="cr-apngCompress" checked> APNG 압축 (256색, 용량 감소)</label>
+          </div>
+        </section>
+
+      </div><!-- /tab-credits -->
+
+      <!-- ══ 페이드 탭 ══ -->
+      <div class="tab-content hidden" id="tab-fade">
+
+        <section class="section">
+          <label class="section-title">텍스트</label>
+          <textarea id="fd-text">READY PLAYER ONE</textarea>
+        </section>
+
+        <section class="section">
+          <label class="section-title">글꼴</label>
+          <select id="fd-font">
+            <option value="'Noto Sans KR',sans-serif" selected>Noto Sans KR (고딕)</option>
+            <option value="'Noto Serif KR',serif">Noto Serif KR (명조)</option>
+            <option value="'Nanum Gothic',sans-serif">Nanum Gothic</option>
+            <option value="'Share Tech Mono',monospace">Share Tech Mono (SF/터미널)</option>
+            <option value="'Black Han Sans',sans-serif">Black Han Sans</option>
+            <option value="'Courier New',monospace">Courier New</option>
+            <option value="custom">직접 입력 (로컬 폰트명)</option>
+          </select>
+          <div id="fd-fontCustom-wrap" class="hidden" style="margin-top:8px">
+            <label>직접 입력</label>
+            <input type="text" id="fd-fontCustom" placeholder="설치된 폰트 이름">
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="col"><label>크기 (pt)</label><input type="number" id="fd-size" value="24" min="6" max="150" step="0.5"></div>
+            <div class="col"><label>자간 (pt)</label><input type="number" id="fd-letter" value="0" step="0.5"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>줄간격 배수</label><input type="number" id="fd-line" value="1.6" step="0.1"></div>
+          </div>
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="fd-bold"> 굵게</label>
+            <label><input type="checkbox" id="fd-italic"> 기울임</label>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">정렬</label>
+          <div class="seg" data-name="fd-align">
+            <button class="seg-btn" data-value="left">왼쪽</button>
+            <button class="seg-btn active" data-value="center">가운데</button>
+            <button class="seg-btn" data-value="right">오른쪽</button>
+          </div>
+          <input type="hidden" id="fd-align" value="center">
+          <label class="section-title" style="margin-top:10px">세로 정렬</label>
+          <div class="seg" data-name="fd-valign">
+            <button class="seg-btn" data-value="top">위</button>
+            <button class="seg-btn active" data-value="middle">가운데</button>
+            <button class="seg-btn" data-value="bottom">아래</button>
+          </div>
+          <input type="hidden" id="fd-valign" value="middle">
+        </section>
+
+        <section class="section">
+          <label class="section-title">색상 · 글로우</label>
+          <div class="row2">
+            <div class="col">
+              <label>배경색</label>
+              <div class="color-row">
+                <input type="color" id="fd-bg" value="#000000">
+                <label class="inline-check"><input type="checkbox" id="fd-usebg"> 사용</label>
+              </div>
+            </div>
+            <div class="col">
+              <label>글자색</label>
+              <input type="color" id="fd-fill" value="#ffffff">
+            </div>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="col">
+              <label>테두리색</label>
+              <input type="color" id="fd-stroke" value="#003344">
+            </div>
+            <div class="col">
+              <label>테두리 두께 (px)</label>
+              <input type="number" id="fd-swidth" value="0" min="0" max="20">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="col">
+              <label>글로우색</label>
+              <input type="color" id="fd-glow" value="#00e5ff">
+            </div>
+            <div class="col">
+              <label>글로우 강도 (px)</label>
+              <input type="number" id="fd-glowblur" value="16" min="0" max="40">
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">슬라이드</label>
+          <p class="hint">페이드와 별도 — 전체 텍스트가 한 덩어리로 이동</p>
+
+          <label class="section-title" style="margin-top:8px">슬라이드 인</label>
+          <p class="hint" style="margin-top:4px">거리 0 = 없음 · 시작 시 전체 텍스트 슬라이드</p>
+          <div class="row2" style="margin-top:8px">
+            <div class="col"><label>거리 (px)</label><input type="number" id="fd-slide" value="0" min="0" max="200" step="4"></div>
+            <div class="col"><label>시간 (ms)</label><input type="number" id="fd-slidein-ms" value="400" min="50" step="50"></div>
+          </div>
+
+          <label class="section-title" style="margin-top:10px">슬라이드 아웃</label>
+          <p class="hint" style="margin-top:4px">거리 0 = 없음 · 유지 후 슬라이드와 페이드 아웃 동시 진행</p>
+          <div class="row2" style="margin-top:8px">
+            <div class="col"><label>거리 (px)</label><input type="number" id="fd-slideout-dist" value="0" min="0" max="200" step="4"></div>
+            <div class="col"><label>시간 (ms)</label><input type="number" id="fd-slideout-ms" value="350" min="50" step="50"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">페이드 애니메이션</label>
+
+          <label class="section-title" style="margin-top:0">페이드 인 순서</label>
+          <div class="seg" data-name="fd-inorder">
+            <button class="seg-btn active" data-value="sequential">왼→오 순차</button>
+            <button class="seg-btn" data-value="random">랜덤</button>
+          </div>
+          <input type="hidden" id="fd-inorder" value="sequential">
+
+          <label class="section-title" style="margin-top:10px">페이드 아웃 순서</label>
+          <div class="seg" data-name="fd-outorder">
+            <button class="seg-btn" data-value="sequential">왼→오 순차</button>
+            <button class="seg-btn active" data-value="random">랜덤</button>
+          </div>
+          <input type="hidden" id="fd-outorder" value="random">
+
+          <div class="row2" style="margin-top:8px">
+            <div class="col"><label>글자 페이드 인 (ms)</label><input type="number" id="fd-fadein" value="500" min="50" step="50"></div>
+            <div class="col"><label>인 간격 (ms)</label><input type="number" id="fd-staggerin" value="80" min="0" step="10"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>유지 (ms)</label><input type="number" id="fd-hold" value="1200" min="0" step="50"></div>
+            <div class="col"><label>글자 페이드 아웃 (ms)</label><input type="number" id="fd-fadeout" value="350" min="50" step="50"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>FPS</label><input type="number" id="fd-fps" value="24" min="1" max="60"></div>
+            <div class="col"><label>아웃 간격 (ms)</label><input type="number" id="fd-staggerout" value="60" min="0" step="10"></div>
+          </div>
+          <div class="row2">
+            <div class="col"><label>루프 전 대기 (ms)</label><input type="number" id="fd-looppause" value="400" min="0" step="50"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <label class="section-title">캔버스</label>
+          <div class="row2">
+            <div class="col"><label>너비 (px)</label><input type="number" id="fd-w" value="480" min="50" max="2000"></div>
+            <div class="col"><label>높이 (px)</label><input type="number" id="fd-h" value="240" min="50" max="2000"></div>
+          </div>
+          <div class="check-group" style="margin-top:8px">
+            <label><input type="checkbox" id="fd-apngCompress" checked> APNG 압축 (256색, 용량 감소)</label>
+          </div>
+        </section>
+
+      </div><!-- /tab-fade -->
+
+    </aside>
+
+    <!-- ───────────── 오른쪽 미리보기 ───────────── -->
+    <section class="preview-area">
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas" width="480" height="240"></canvas>
+      </div>
+
+      <p class="preview-info" id="previewInfo">프레임 0 / 0 (예상: ~0.00MB)</p>
+
+      <div class="btn-row">
+        <button class="btn" id="refreshBtn">⟳ 새로고침</button>
+        <button class="btn" id="replayBtn">↺ 다시 재생</button>
+        <button class="btn" id="playBtn">⏸ 일시정지</button>
+        <button class="btn btn-primary" id="apngBtn">⬇ APNG 다운로드</button>
+        <button class="btn" id="gifBtn">⬇ GIF 다운로드</button>
+      </div>
+
+      <div class="progress-wrap hidden" id="progressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="progress-label" id="progressLabel">렌더링 중...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="apng.js"></script>
+  <script src="typewriter.js"></script>
+  <script src="glitch.js"></script>
+  <script src="credits.js"></script>
+  <script src="fade.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
