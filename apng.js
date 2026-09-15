@@ -11,15 +11,16 @@
  * @param {number}       H
  * @param {Uint8Array[]} rawFrames  RGBA 픽셀 배열
  * @param {number[]}     delays     ms
- * @param {{ colors?: number }} [options]
+ * @param {{ colors?: number, loop?: boolean }} [options]
  * @returns {Uint8Array}
  */
 function encodeAPNG(W, H, rawFrames, delays, options = {}) {
   const colorLimit = options.colors || 0;
+  const numPlays = options.loop === false ? 1 : 0;
   if (colorLimit > 0 && colorLimit <= 256) {
-    return encodeAPNGPalette(W, H, rawFrames, delays, colorLimit);
+    return encodeAPNGPalette(W, H, rawFrames, delays, colorLimit, numPlays);
   }
-  return encodeAPNGRGBA(W, H, rawFrames, delays);
+  return encodeAPNGRGBA(W, H, rawFrames, delays, numPlays);
 }
 
 // ── 공통 헬퍼 ──────────────────────────────────────────────
@@ -122,7 +123,7 @@ function applyPNGFilterIndexed(indexed, width, height) {
   return filtered;
 }
 
-function assembleAPNGChunks(W, H, ihdrColorType, extraHeaderChunks, framePayloads, delays) {
+function assembleAPNGChunks(W, H, ihdrColorType, extraHeaderChunks, framePayloads, delays, numPlays = 0) {
   const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
   const ihdr = new Uint8Array(13);
@@ -139,7 +140,7 @@ function assembleAPNGChunks(W, H, ihdrColorType, extraHeaderChunks, framePayload
   const actl = new Uint8Array(8);
   const actlDV = new DataView(actl.buffer);
   actlDV.setUint32(0, n, false);
-  actlDV.setUint32(4, 0, false);
+  actlDV.setUint32(4, numPlays, false);
 
   const chunks = [sig, makeChunk('IHDR', ihdr), ...extraHeaderChunks, makeChunk('acTL', actl)];
 
@@ -316,7 +317,7 @@ function makePaletteChunks(palette) {
   return [makeChunk('PLTE', plte), makeChunk('tRNS', trns)];
 }
 
-function encodeAPNGPalette(W, H, rawFrames, delays, maxColors) {
+function encodeAPNGPalette(W, H, rawFrames, delays, maxColors, numPlays = 0) {
   const palette = buildGlobalPalette(rawFrames, maxColors);
   const headerChunks = makePaletteChunks(palette);
 
@@ -325,12 +326,12 @@ function encodeAPNGPalette(W, H, rawFrames, delays, maxColors) {
     return applyPNGFilterIndexed(indexed, W, H);
   });
 
-  return assembleAPNGChunks(W, H, 3, headerChunks, framePayloads, delays);
+  return assembleAPNGChunks(W, H, 3, headerChunks, framePayloads, delays, numPlays);
 }
 
 // ── RGBA (기존) ─────────────────────────────────────────────
 
-function encodeAPNGRGBA(W, H, rawFrames, delays) {
+function encodeAPNGRGBA(W, H, rawFrames, delays, numPlays = 0) {
   const framePayloads = rawFrames.map(frame => applyPNGFilterRGBA(frame, W, H));
-  return assembleAPNGChunks(W, H, 6, [], framePayloads, delays);
+  return assembleAPNGChunks(W, H, 6, [], framePayloads, delays, numPlays);
 }

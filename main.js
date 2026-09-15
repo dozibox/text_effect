@@ -145,6 +145,7 @@ const FONT_SELECTS = [
   ['gl-font', 'gl-fontCustom-wrap'],
   ['cr-font', 'cr-fontCustom-wrap'],
   ['fd-font', 'fd-fontCustom-wrap'],
+  ['fl-font', 'fl-fontCustom-wrap'],
 ];
 
 function updateCustomFontVisibility(selectId, wrapId) {
@@ -177,9 +178,9 @@ document.querySelectorAll('.tab').forEach(btn => {
   });
 });
 
-const CANVAS_DIM_IDS = new Set(['tw-w', 'tw-h', 'gl-w', 'gl-h', 'cr-w', 'cr-h', 'fd-w', 'fd-h']);
+const CANVAS_DIM_IDS = new Set(['tw-w', 'tw-h', 'gl-w', 'gl-h', 'cr-w', 'cr-h', 'fd-w', 'fd-h', 'fl-w', 'fl-h']);
 const LAYOUT_SEG_IDS = new Set([
-  'tw-align', 'tw-valign', 'gl-align', 'gl-valign', 'fd-align', 'fd-valign', 'cr-align',
+  'tw-align', 'tw-valign', 'gl-align', 'gl-valign', 'fd-align', 'fd-valign', 'fl-align', 'fl-valign', 'cr-align',
 ]);
 
 const TAB_CANVAS_DIMS = {
@@ -187,6 +188,7 @@ const TAB_CANVAS_DIMS = {
   glitch:     ['gl-w', 'gl-h'],
   credits:    ['cr-w', 'cr-h'],
   fade:       ['fd-w', 'fd-h'],
+  flash:      ['fl-w', 'fl-h'],
 };
 
 function readCanvasDim(id, fallback) {
@@ -262,9 +264,27 @@ function isApngCompressEnabled() {
   const id = currentTab === 'typewriter' ? 'tw-apngCompress'
     : currentTab === 'glitch' ? 'gl-apngCompress'
     : currentTab === 'fade' ? 'fd-apngCompress'
+    : currentTab === 'flash' ? 'fl-apngCompress'
     : 'cr-apngCompress';
   const el = $(id);
   return el ? el.checked : true;
+}
+
+function isLoopEnabled() {
+  const id = currentTab === 'typewriter' ? 'tw-loop'
+    : currentTab === 'glitch' ? 'gl-loop'
+    : currentTab === 'fade' ? 'fd-loop'
+    : currentTab === 'flash' ? 'fl-loop'
+    : 'cr-loop';
+  const el = $(id);
+  return el ? el.checked : true;
+}
+
+function getAnimFrameIndex() {
+  if (!frames.length) return 0;
+  return isLoopEnabled()
+    ? animIdx % frames.length
+    : Math.min(animIdx, frames.length - 1);
 }
 
 function estimateApngSizeMb(frameList) {
@@ -284,7 +304,7 @@ function updatePreviewInfo() {
   const mb = estimateApngSizeMb(frames);
   const segNote = exportSegments ? ` · 내보내기 ${exportSegments.length}개 파일` : '';
   $('previewInfo').textContent =
-    `프레임 ${animIdx + 1} / ${frames.length} (예상: ~${mb.toFixed(2)}MB)${segNote}`;
+    `프레임 ${getAnimFrameIndex() + 1} / ${frames.length} (예상: ~${mb.toFixed(2)}MB)${segNote}`;
 }
 
 async function buildAndPlay() {
@@ -300,6 +320,7 @@ async function buildAndPlay() {
     if (currentTab === 'typewriter') result = buildTypewriterFrames();
     else if (currentTab === 'glitch') result = buildGlitchFrames();
     else if (currentTab === 'fade') result = buildFadeFrames();
+    else if (currentTab === 'flash') result = buildFlashFrames();
     else result = buildCreditsFrames();
   } catch (e) {
     console.error(e);
@@ -328,7 +349,8 @@ async function buildAndPlay() {
 
 function tick() {
   if (!frames.length) return;
-  const f      = frames[animIdx % frames.length];
+  const idx    = getAnimFrameIndex();
+  const f      = frames[idx];
   const canvas = $('mainCanvas');
   const ctx    = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -338,8 +360,16 @@ function tick() {
 
   if (playing) {
     animTimer = setTimeout(() => {
-      animIdx = (animIdx + 1) % frames.length;
-      tick();
+      if (isLoopEnabled()) {
+        animIdx = (animIdx + 1) % frames.length;
+        tick();
+      } else if (animIdx < frames.length - 1) {
+        animIdx++;
+        tick();
+      } else {
+        playing = false;
+        $('playBtn').textContent = '▶ 재생';
+      }
     }, f.delay);
   }
 }
@@ -387,7 +417,7 @@ async function encodeFrameList(frameList, onProgress) {
   }
 
   const colors = isApngCompressEnabled() ? 256 : 0;
-  return encodeAPNG(W, H, rawFrames, delays, { colors });
+  return encodeAPNG(W, H, rawFrames, delays, { colors, loop: isLoopEnabled() });
 }
 
 async function exportAPNG() {
@@ -441,6 +471,7 @@ async function exportGIF() {
       quality: 10,
       width:   W,
       height:  H,
+      repeat:  isLoopEnabled() ? 0 : -1,
       workerScript: 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js',
     });
 
